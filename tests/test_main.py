@@ -300,6 +300,35 @@ class TestDropDeadUrls:
 
         assert [j["title"] for j in kept] == ["Good"]
 
+    def test_fragment_urls_are_not_fetched_again(self, monkeypatch):
+        """page#slug URLs come from a page the source just read -- no second GET."""
+        def boom(url, **kw):
+            raise AssertionError(f"should not re-check {url}")
+        monkeypatch.setattr(job_validator, "validate_by_content", boom)
+        jobs = [{"url": "https://x.ro/cariere/#sudor", "title": "Sudor"}]
+        assert main._drop_dead_urls(jobs) == jobs
+
+    def test_a_failed_live_check_never_deletes_a_job_still_on_the_page(self, monkeypatch, isolated):
+        """403/timeout on the live check drops the job from this upload, but it is still
+        listed on the careers page, so it must not be deleted as stale."""
+        url = "https://jobs.example.com/careers/widget-engineer/"
+        monkeypatch.setattr(main, "OWN_URL_PREFIX", "https://jobs.example.com/careers/")
+        monkeypatch.setattr(company_validation, "validate_and_get_company", lambda **kw: _active())
+        monkeypatch.setattr(main, "scrape_careers", lambda: [{"url": url, "title": "Widget Engineer"}])
+        monkeypatch.setattr(
+            job_validator, "validate_by_content",
+            lambda u, **kw: {"url": u, "status": "error", "httpStatus": 403, "title": None, "error": "403"},
+        )
+        monkeypatch.setattr(api, "query_solr", lambda cif: {"numFound": 1, "docs": [{"url": url}]})
+        deleted = []
+        monkeypatch.setattr(api, "delete_job_by_url", lambda u: deleted.append(u))
+        monkeypatch.setattr(api, "upsert_jobs", lambda jobs: None)
+        monkeypatch.setitem(scraper, "staleJobDeletion", True)
+
+        main.run()
+
+        assert deleted == []
+
     def test_run_skips_upsert_when_every_job_fails_live_validation(self, monkeypatch, isolated):
         """404s must never reach peviitor -- and an empty array must never
         be sent to api.upsert_jobs (the API rejects it)."""

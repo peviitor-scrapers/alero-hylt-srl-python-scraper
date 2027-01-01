@@ -207,6 +207,12 @@ def _drop_dead_urls(jobs: list[dict]) -> list[dict]:
     the response) -- HEAD-only would have dropped every real job."""
     alive: list[dict] = []
     for job in jobs:
+        if "#" in job["url"]:
+            # page#slug: the source read that very page a moment ago this run. A second
+            # GET proves nothing new -- and on a site that sometimes blocks runners (403)
+            # it would drop real jobs.
+            alive.append(job)
+            continue
         result = job_validator.validate_by_content(job["url"])
         if result["status"] == "active":
             alive.append(job)
@@ -363,6 +369,9 @@ def run(*, dry_run: bool = False) -> int:
         assert_scrape_yielded_jobs(valid_jobs)  # everything failed validation -> canary
 
     jobs = [_to_job_model(j, cif, company_name) for j in valid_jobs]
+    # Still on the careers page = not gone, even if its live URL check failed just now
+    # (a 403 or a timeout is not proof the job is gone). Stale deletion uses this set.
+    found_urls = {j["url"] for j in jobs}
     jobs = _drop_dead_urls(jobs)
 
     log.info("=== Step 4: upsert ===")
@@ -381,7 +390,7 @@ def run(*, dry_run: bool = False) -> int:
     # Stale = in the index, under the prefix of a source that WORKED this run, not scraped now.
     # A failed source deletes nothing.
     ok_prefixes = [r.prefix for r in results if r.ok and r.prefix]
-    gone = sorted(u for u in all_existing - scraped_urls if any(u.startswith(p) for p in ok_prefixes))
+    gone = sorted(u for u in all_existing - found_urls if any(u.startswith(p) for p in ok_prefixes))
 
     # Off by default -- deliberately, not by an unverified guess (see AGENTS.md).
     # Deletion is already scoped to ownJobUrlPrefix, so a shared CIF is never

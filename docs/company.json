@@ -12,6 +12,6 @@
   "career": [
     "https://hyltmed.ro/cariere/"
   ],
-  "scraperFile": "https://github.com/peviitor-scrapers/alero-hylt-srl-python-scraper/actions/workflows/scrape.yml",
+  "scraperFile": "https://github.com/peviitor-scrapers/alero-hylt-srl-python-scraper",
   "ownJobUrlPrefix": "https://hyltmed.ro/cariere/"
 }

@@ -16,14 +16,23 @@ log = logging.getLogger("scraper.api")
 API_BASE = "https://api.peviitor.ro/v1"
 
 
-def pad_cif(cif: str | int) -> str:
-    """Zero-pad a CIF to exactly 8 digits (peviitor API requirement)."""
-    return str(cif).zfill(8)
+def api_cif(cif: str | int) -> str:
+    """The CIF exactly as peviitor stores it: digits only, no leading zeros, 2-13 digits.
+
+    Never zero-padded: the index keeps RURIS IMPEX as "5045437", and "05045437" matches
+    nothing (a 7-digit company would look empty and get a duplicate company record)."""
+    text = str(cif).strip()
+    if not text.isdigit():
+        raise ValueError(f"CIF must be digits only, got {cif!r}")
+    text = str(int(text))
+    if not 2 <= len(text) <= 13:
+        raise ValueError(f"CIF must have 2-13 digits, got {cif!r}")
+    return text
 
 
 def query_solr(cif: str | int) -> dict:
     """Return ``{"numFound": int, "docs": [...]}`` for a company CIF."""
-    url = f"{API_BASE}/scraper/jobs/?cif={pad_cif(cif)}&rows=500"
+    url = f"{API_BASE}/scraper/jobs/?cif={api_cif(cif)}&rows=500"
     resp = fetch.get(url, label="jobs query")
     if resp.status_code == 404 and "no jobs" in resp.text.lower():
         # the API answers 404 {"error": "No jobs for CIF ..."} for a company that has no jobs yet
@@ -35,7 +44,7 @@ def query_solr(cif: str | int) -> dict:
 
 
 def upsert_jobs(jobs: list[dict]) -> None:
-    payload = [{**job, "cif": pad_cif(job["cif"])} for job in jobs]
+    payload = [{**job, "cif": api_cif(job["cif"])} for job in jobs]
     resp = fetch.post(
         f"{API_BASE}/scraper/jobs/upload/",
         label="jobs upload",
@@ -69,7 +78,7 @@ def delete_jobs_by_cif(cif: str | int) -> None:
         f"{API_BASE}/cleanjobs/",
         label="jobs delete by cif",
         headers={"Content-Type": "application/json"},
-        data=json.dumps({"cif": pad_cif(cif)}),
+        data=json.dumps({"cif": api_cif(cif)}),
     )
     if resp.status_code == 404:
         return
@@ -79,7 +88,7 @@ def delete_jobs_by_cif(cif: str | int) -> None:
 
 def upsert_company(company_doc: dict) -> None:
     """PUT a company record to peviitor's index (``firme/company/add``)."""
-    payload = {**company_doc, "id": pad_cif(company_doc["id"])}
+    payload = {**company_doc, "id": api_cif(company_doc["id"])}
     resp = fetch.request(
         "PUT",
         f"{API_BASE}/firme/company/add/",

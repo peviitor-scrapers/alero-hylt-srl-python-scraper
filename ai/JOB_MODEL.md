@@ -12,7 +12,7 @@
 | Field            | Type     | Description |
 |------------------|----------|-------------|
 | company          | string   | Hiring company name. Legal name, uppercase, DIACRITICS ACCEPTED |
-| cif              | string   | CIF/CUI (8 digits, no RO prefix) |
+| cif              | string   | CIF/CUI (2-13 digits, no RO prefix, never zero-padded) |
 | location         | string[] | Romanian cities/addresses. DIACRITICS ACCEPTED. Multi-valued array |
 | tags             | string[] | Skills/education/experience. Lowercase, max 20 entries, NO DIACRITICS |
 | workmode         | string   | "remote", "on-site", or "hybrid" |

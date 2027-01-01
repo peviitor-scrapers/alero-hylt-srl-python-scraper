@@ -4,7 +4,7 @@
 
 | Field   | Type   | Description |
 |---------|--------|-------------|
-| id      | string | CIF/CUI of the company (8 digits, no RO prefix) |
+| id      | string | CIF/CUI of the company (2-13 digits, no RO prefix, never zero-padded) |
 | company | string | Legal name from Trade Register. DIACRITICS REQUIRED. Use uppercase |
 
 ## Optional Fields

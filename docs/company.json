@@ -3,9 +3,15 @@
   "company": "ALERO HYLT S.R.L.",
   "brand": "HyltMED",
   "status": "activ",
-  "location": ["Craiova"],
-  "website": ["https://hyltmed.ro"],
-  "career": ["https://hyltmed.ro/cariere/"],
+  "location": [
+    "Craiova"
+  ],
+  "website": [
+    "https://hyltmed.ro"
+  ],
+  "career": [
+    "https://hyltmed.ro/cariere/"
+  ],
   "scraperFile": "https://github.com/peviitor-scrapers/alero-hylt-srl-python-scraper/actions/workflows/scrape.yml",
   "ownJobUrlPrefix": "https://hyltmed.ro/cariere/"
 }

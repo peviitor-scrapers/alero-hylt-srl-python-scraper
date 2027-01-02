@@ -10,11 +10,11 @@
 | Location | JUD. DOLJ, MUN. CRAIOVA, ALEEA GHEŢIŞOAREI, NR.2, BL.167A, SC.1, ET.1, AP.4 |
 | Website | [https://hyltmed.ro](https://hyltmed.ro) |
 | Careers | [https://hyltmed.ro/cariere/](https://hyltmed.ro/cariere/) |
-| Last Scraped | 2027-01-01 |
+| Last Scraped | 2027-01-02 |
 
 ## Current Job Listings (2)
 
-_Generated: 2027-01-01T14:13:58.623734+00:00_
+_Generated: 2027-01-02T12:50:21.506416+00:00_
 
 ### MEDICI
 
